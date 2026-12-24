@@ -727,6 +727,51 @@ tr:last-child td{border-bottom:0}
 
 <body>
 
+<div id="firebaseLoginScreen" style="
+  position:fixed;
+  inset:0;
+  z-index:99999;
+  background:#07182b;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  padding:20px;
+">
+  <div style="
+    background:#ffffff;
+    width:100%;
+    max-width:380px;
+    padding:28px;
+    border-radius:14px;
+    box-sizing:border-box;
+  ">
+    <h2 style="text-align:center;color:#07182b;">
+      SERVICE REGISTER
+    </h2>
+
+    <p style="text-align:center;color:#64748b;">
+      Admin Login
+    </p>
+
+    <label>Email Address</label>
+    <input id="adminEmail" type="email"
+      placeholder="Admin Email"
+      style="width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
+
+    <label>Password</label>
+    <input id="adminPassword" type="password"
+      placeholder="Password"
+      style="width:100%;padding:12px;margin:8px 0 16px;box-sizing:border-box;">
+
+    <button id="adminLoginButton" type="button"
+      style="width:100%;padding:13px;background:#087fbd;color:white;border:0;border-radius:7px;">
+      Login
+    </button>
+
+    <p id="loginMessage" style="text-align:center;color:#dc2626;"></p>
+  </div>
+</div>
+
 <header>
   <div class="header">
     <div class="brand-title">
@@ -4161,6 +4206,79 @@ setTimeout(()=>checkForUpdate(true),2500);
 
 </script>
 
+<script type="module">
+import { auth, db } from "./firebase.js";
+
+import {
+  signInWithEmailAndPassword,
+  onAuthStateChanged,
+  signOut
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+import {
+  doc,
+  getDoc
+} from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+
+const loginScreen = document.getElementById("firebaseLoginScreen");
+const loginButton = document.getElementById("adminLoginButton");
+const message = document.getElementById("loginMessage");
+
+loginButton.addEventListener("click", async () => {
+  const email = document.getElementById("adminEmail").value.trim();
+  const password = document.getElementById("adminPassword").value;
+
+  if (!email || !password) {
+    message.textContent = "Email aur Password dono bhariye.";
+    return;
+  }
+
+  loginButton.disabled = true;
+  message.textContent = "Login ho raha hai...";
+
+  try {
+    await signInWithEmailAndPassword(auth, email, password);
+  } catch (error) {
+    message.textContent = "Login failed: " + error.message;
+    loginButton.disabled = false;
+  }
+});
+
+onAuthStateChanged(auth, async (user) => {
+  if (!user) {
+    loginScreen.style.display = "flex";
+    loginButton.disabled = false;
+    return;
+  }
+
+  try {
+    const memberRef = doc(
+      db,
+      "companies",
+      "service-register-system",
+      "members",
+      user.uid
+    );
+
+    const memberSnap = await getDoc(memberRef);
+
+    if (
+      memberSnap.exists() &&
+      memberSnap.data().active === true &&
+      memberSnap.data().role === "admin"
+    ) {
+      loginScreen.style.display = "none";
+    } else {
+      await signOut(auth);
+      loginScreen.style.display = "flex";
+      message.textContent = "Admin permission nahi mili.";
+    }
+  } catch (error) {
+    await signOut(auth);
+    loginScreen.style.display = "flex";
+    message.textContent = "Firebase error: " + error.message;
+  }
+});
+</script>
 </body>
 </html>
-```
