@@ -4262,13 +4262,39 @@ onAuthStateChanged(auth, async (user) => {
 
     const memberSnap = await getDoc(memberRef);
 
-    if (
-      memberSnap.exists() &&
-      memberSnap.data().active === true &&
-      memberSnap.data().role === "admin"
-    ) {
-      loginScreen.style.display = "none";
-    } else {
+    
+if (
+  memberSnap.exists() &&
+  memberSnap.data().active === true &&
+  memberSnap.data().role === "admin"
+) {
+  let logoutButton = document.getElementById("adminLogoutButton");
+
+  if (!logoutButton) {
+    logoutButton = document.createElement("button");
+    logoutButton.id = "adminLogoutButton";
+    logoutButton.textContent = "Logout";
+
+    logoutButton.style.cssText =
+      "position:fixed;top:12px;right:12px;z-index:99998;" +
+      "padding:10px 18px;background:#dc2626;color:white;" +
+      "border:0;border-radius:7px;font-weight:bold;";
+
+    logoutButton.addEventListener("click", async () => {
+      logoutButton.disabled = true;
+      try {
+        await signOut(auth);
+      } catch (error) {
+        alert("Logout failed: " + error.message);
+        logoutButton.disabled = false;
+      }
+    });
+
+    document.body.appendChild(logoutButton);
+  }
+
+  loginScreen.style.display = "none";
+} else {
       await signOut(auth);
       loginScreen.style.display = "flex";
       message.textContent = "Admin permission nahi mili.";
