@@ -1,13 +1,14 @@
+
 {
-  "name": "RB Tech Solution - Service Register",
-  "short_name": "RB Tech Service",
+  "name": "INTELLO ELECTRIC - SERVICE REGISTER",
+  "short_name": "INTELLO SERVICE",
   "id": "./",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "background_color": "#f1f5f9",
-  "theme_color": "#0f172a",
-  "description": "RB Tech Solution professional Service Register and Job Card Management",
+  "theme_color": "#07182b",
+  "description": "INTELLO ELECTRIC Professional Service Register, Customer and Job Card Management",
   "orientation": "any",
   "icons": [
     {
